@@ -537,3 +537,8 @@ main {
   }
 }
 .rost-attribution { margin: 8px 0 0; font-size: 10px; line-height: 1.35; opacity: .55; }
+
+/* Kort rad i sidfoten + fullständiga licenser i hopfälld rad */
+.rost-attribution p { margin: 0; }
+.rost-attribution .rost-licens { margin-top: 2px; }
+.rost-attribution summary { cursor: pointer; }
