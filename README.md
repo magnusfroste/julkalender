@@ -8,9 +8,9 @@ saker innan han måste gå och göra dagens syssla.
 - Ingen inloggning, inga konton, ingen reklam.
 - Inga nätanrop till tredje part: typsnitt, ikoner, ljud och allt annat ligger i repot.
 - Inget sparas på en server. Öppnade luckor ligger i `localStorage`.
-- Tomtens röst är förinspelad (piper, röst `nst`) och ligger som mp3 i
-  `public/roster/`. Saknas en fil läser webbläsarens egen svenska talsyntes upp
-  samma text.
+- Tomtens röst är förinspelad (OmniVoice, rösten `omni`) och ligger som mp3 i
+  `public/roster/`. Saknas en fil visas texten och appen är tyst – ingen
+  talsyntes används.
 
 ## Så går ett samtal till
 
@@ -79,7 +79,7 @@ python3 tools/tomte_samtal.py --only 3   # bara lucka 3
 ```
 
 Adress och nyckel till rösttjänsten läses från `/opt/data/.audio`
-(`PIPER_URL`, `PIPER_KEY`). Ändrar du en replik i `tools/tomte_data.py` måste du
+(`OMNI_URL`, `OMNI_KEY`). Ändrar du en replik i `tools/tomte_data.py` måste du
 köra om skriptet **och** deploya, annars säger rösten något annat än texten.
 
 ## Drift

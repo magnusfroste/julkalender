@@ -124,10 +124,10 @@ def main():
         return 0
 
     audio = nyckel()
-    url = audio.get("PIPER_URL", "").rstrip("/") + "/v1/audio/speech"
-    key = audio.get("PIPER_KEY", "")
-    if not audio.get("PIPER_URL") or not key:
-        sys.exit("Ingen PIPER_URL/PIPER_KEY i /opt/data/.audio")
+    url = audio.get("OMNI_URL", "").rstrip("/") + "/v1/audio/speech"
+    key = audio.get("OMNI_KEY", "")
+    if not audio.get("OMNI_URL") or not key:
+        sys.exit("Ingen OMNI_URL/OMNI_KEY i /opt/data/.audio")
 
     UT_ROSTER.mkdir(parents=True, exist_ok=True)
     rader = textrader()
@@ -147,8 +147,8 @@ def main():
         if mal.exists() and not args.force:
             hoppade += 1
             continue
-        kropp = {"model": "piper", "input": text, "voice": "nst",
-                 "response_format": args.format, "speed": 0.95}
+        kropp = {"model": "omnivoice", "input": text, "voice": "ref_female",
+                 "language": "sv", "response_format": args.format}
         s, typ, ljud = kor(url, "POST",
                            {"Content-Type": "application/json",
                             "Authorization": "Bearer " + key},
