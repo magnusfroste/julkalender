@@ -349,14 +349,28 @@
     if (p && typeof p.catch === "function") p.catch(fel);
   }
 
+  /* Tomten pratar alltid klart: kommer en ny replik (t.ex. "Läs upp" igen)
+     medan han pratar, väntar den tills han är klar. Bara en replik väntar –
+     den senaste. stoppa() (stäng luckan, mikrofonen) tystar och tömmer. */
+  var serieNu = false, serieVantar = null;
+
   function spelaSerie(delar, klar) {
+    if (serieNu) {
+      serieVantar = { delar: delar, klar: klar };
+      return;
+    }
     stoppa();
+    serieNu = true;
     var minTur = tur;
     var i = 0;
     var nasta = function () {
       if (minTur !== tur) return;
       if (i >= delar.length) {
+        serieNu = false;
+        var v = serieVantar;
+        serieVantar = null;
         if (klar) klar();
+        if (v) spelaSerie(v.delar, v.klar);
         return;
       }
       var del = delar[i];
@@ -364,6 +378,7 @@
       spelaEn(del, nasta);
     };
     if (!delar.length) {
+      serieNu = false;
       if (klar) klar();
       return;
     }
@@ -511,6 +526,8 @@
 
   function stoppa() {
     tur += 1;
+    serieNu = false;
+    serieVantar = null;
     if (ljud) {
       try { ljud.pause(); } catch (e) {}
       ljud = null;
