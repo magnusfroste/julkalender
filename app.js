@@ -308,7 +308,7 @@
     return true;   // replikerna är inspelade; saknas en fil blir det tyst
   }
 
-  /* Tomtens röst. Varje replik är förinspelad med rösten omni och ligger i
+  /* Tomtens röst. Varje replik är förinspelad med ElevenLabs (Malin) och ligger i
      /roster som mp3 – samma röst hela samtalet, inget API-anrop från
      webbläsaren. Saknas en fil blir det tyst och texten står kvar i rutan. */
   var ROST = "/roster/";

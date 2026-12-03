@@ -8,7 +8,7 @@ saker innan han måste gå och göra dagens syssla.
 - Ingen inloggning, inga konton, ingen reklam.
 - Inga nätanrop till tredje part: typsnitt, ikoner, ljud och allt annat ligger i repot.
 - Inget sparas på en server. Öppnade luckor ligger i `localStorage`.
-- Tomtens röst är förinspelad (OmniVoice, rösten `omni`) och ligger som mp3 i
+- Tomtens röst är förinspelad (ElevenLabs, rösten Malin) och ligger som mp3 i
   `public/roster/`. Saknas en fil visas texten och appen är tyst – ingen
   talsyntes används.
 
