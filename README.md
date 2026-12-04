@@ -6,7 +6,8 @@ en kort historia om dagen och ställer en fråga. Barnet får sedan fråga honom
 saker innan han måste gå och göra dagens syssla.
 
 - Ingen inloggning, inga konton, ingen reklam.
-- Inga nätanrop till tredje part: typsnitt, ikoner, ljud och allt annat ligger i repot.
+- Inga nätanrop till tredje part: typsnitt, ikoner och ljud ligger i repot. Frågor som
+  tomten inte har ett svar på går till Shipholm (appens värd), se nedan.
 - Inget sparas på en server. Öppnade luckor ligger i `localStorage`.
 - Tomtens röst är förinspelad (ElevenLabs, rösten Malin) och ligger som mp3 i
   `public/roster/`. Saknas en fil visas texten och appen är tyst – ingen
@@ -23,26 +24,29 @@ saker innan han måste gå och göra dagens syssla.
    dag. Vi ses igen i morgon. Nu måste jag ..." – och sysslan är olika varje dag
    (mata renarna, baka pepparkakor, lasta släden ...).
 
-Fritextfrågor matchas mot dagens svar och mot elva vanliga frågor (renarna,
-nissarna, skorstenen, sommaren ...). Passar inget svar säger tomten att han inte
-vet och bjuder in till en fråga han kan. Ingen modell, ingen nyckel och inget
-nätverk är inblandat – allt är text och ljud i repot.
+Fritextfrågor matchas först mot dagens svar och mot elva vanliga frågor (renarna,
+nissarna, skorstenen, sommaren ...); då svarar tomten med sin inspelade röst. Har han
+inget färdigt svar går frågan till appens egen AI hos Shipholm
+(`POST api.shipholm.com/ai/julkalender`) och svaret läses upp med rösten `omni`
+(`POST api.shipholm.com/speak`). Instruktionen till modellen – vem tomten är, korta
+svar, frågar aldrig efter namn eller var barnet bor – sätts av ägaren med
+`enable_web_ai`, inte av sidan. Sidan skickar dagens hälsning och berättelse och de
+senaste replikerna som sammanhang. Går något fel säger tomten sitt inspelade "vet inte".
 
 ### Röstfrågor
 
-Mikrofonen använder **webbläsarens egen röstigenkänning** (`SpeechRecognition`,
-`lang="sv-SE"`): tryck, prata, och texten hamnar i fältet och skickas som en
-vanlig fråga. Inget ljud går till vår server, inget sparas och ingen nyckel
-behövs. Två saker att känna till:
+Mikrofonen använder **Shipholms tal** (`talk.js`, `POST api.shipholm.com/talk`): tryck,
+prata, tryck igen. Inspelningen tolkas av Shipholms taligenkänning i Sverige och
+raderas; det som hördes går till AI:n och tillbaka till sidan. Inget sparas, ingen
+nyckel finns i sidan. Har tomten ett inspelat svar på det som hördes används det,
+annars AI:ns svar. Texten under mikrofonen säger vart det man säger går.
 
-- Själva tolkningen görs av webbläsarens rösttjänst (i praktiken Apple på iOS,
-  Google i Chrome), alltså utanför vår kontroll. Därför står det i sidfoten.
-- Saknas stödet (t.ex. Firefox) visas ingen mikrofon alls; då fungerar
-  skrivfältet som vanligt. Nekar användaren mikrofonen står det "Mikrofonen är
-  avstängd. Skriv i stället." och knappen finns kvar för ett nytt försök.
+Kan webbläsaren inte spela in (eller finns inte `talk.js`) används webbläsarens egen
+röstigenkänning (`SpeechRecognition`, `lang="sv-SE"`), som förut, och saknas den också
+fungerar skrivfältet som vanligt.
 
-Tomten tystas innan mikrofonen slås på, annars hör den hans egen röst. Lyssningen
-stängs av efter 12 sekunder utan tal, när luckan stängs, och när frågan skickats.
+Tomten tystas innan mikrofonen slås på, annars hör den hans egen röst. Inspelningen
+stängs av efter 12 sekunder, när luckan stängs, och när frågan skickats.
 
 ## Filer
 

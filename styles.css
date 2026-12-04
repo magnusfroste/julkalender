@@ -542,3 +542,13 @@ main {
 .rost-attribution p { margin: 0; }
 .rost-attribution .rost-licens { margin-top: 2px; }
 .rost-attribution summary { cursor: pointer; }
+
+.mik-info {
+  margin: 0.4rem 0 0;
+  font-size: 0.85rem;
+  opacity: 0.75;
+}
+.bubbla.tanker {
+  opacity: 0.7;
+  font-style: italic;
+}

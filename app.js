@@ -156,6 +156,7 @@
   var mikRad = document.getElementById("mik-rad");
   var mikEtikett = mik ? mik.querySelector(".mik-text") : null;
   var mikStatus = document.getElementById("mik-status");
+  var mikInfo = document.getElementById("mik-info");
 
   var oppnade = las();
   var allaOppnade = false;
@@ -272,7 +273,7 @@
     dlgDag.dataset.nr = String(n);
     lasUppKnapp.hidden = !harRost();
 
-    samtal = { dag: n, kvar: 2, klar: false, fragade: [] };
+    samtal = { dag: n, kvar: 2, klar: false, fragade: [], turer: [] };
     prat.innerHTML = "";
     forslag.innerHTML = "";
     skriv.hidden = true;
@@ -321,7 +322,7 @@
      samtalet går vidare. Ingen talsyntes. */
   function spelaEn(del, klar) {
     var minTur = tur;
-    var a = new Audio(ROST + del.namn + ".mp3");
+    var a = new Audio(del.url || ROST + del.namn + ".mp3");
     ljud = a;
     var klart = function () {
       clearTimeout(vakt);
@@ -428,15 +429,17 @@
     return rad;
   }
 
-  function stallFraga(n, fraga, svar, ljudnamn) {
+  function stallFraga(n, fraga, svar, ljudnamn, url, redanFragat) {
     if (samtal.klar || samtal.kvar <= 0) return;
     samtal.kvar -= 1;
-    bubbla("barn", fraga);
+    if (!redanFragat) bubbla("barn", fraga);
     forslag.innerHTML = "";
     skriv.hidden = true;
+    samtal.turer.push({ role: "user", content: fraga }, { role: "assistant", content: svar });
     var rad = bubbla("tomte", svar);
     rad.classList.add("sager");
-    spelaSerie([{ namn: ljudnamn, text: svar }], function () {
+    spelaSerie([{ namn: ljudnamn, text: svar, url: url }], function () {
+      if (url && window.URL && URL.revokeObjectURL) URL.revokeObjectURL(url);
       rad.classList.remove("sager");
       if (samtal.kvar > 0) {
         visaForslag(n);
@@ -479,10 +482,17 @@
     return false;
   }
 
+  var STOPP = ["kan", "vad", "hur", "var", "vem", "vilken", "vilket", "vilka", "har", "det", "den", "jag",
+    "din", "ditt", "dina", "dig", "när", "nar", "varför", "varfor", "finns", "gör", "gor", "och", "som",
+    "med", "till", "för", "for", "från", "fran", "inte", "man", "ska", "vill", "brukar", "tomten", "tomte",
+    "dom", "de", "ni", "er", "era", "får", "far", "mycket", "många", "manga", "någon", "nagon", "något", "nagot"];
+
   function matchaFraga(n, text) {
     var tomte = window.TOMTE;
     var q = forenkla(text);
-    var ord = q.split(" ").filter(function (o) { return o.length > 2; });
+    // Små frågeord ("kan", "vad", "har") säger inget om vad frågan handlar om –
+    // de fick förut "Kan pingviner flyga?" att låta som "Kan du flyga?".
+    var ord = q.split(" ").filter(function (o) { return o.length > 2 && STOPP.indexOf(o) === -1; });
     var bast = null;
     var bastPoang = 0;
 
@@ -577,6 +587,68 @@
     ]);
   });
 
+  /* Frågor som tomten inte har ett inspelat svar på går till appens egen AI hos
+     Shipholm (POST /ai/julkalender, instruktionen till modellen sätts av ägaren
+     med enable_web_ai) och svaret läses upp (POST /speak). Inget sparas där.
+     Går något fel säger tomten sitt inspelade "vet inte". */
+  var API = "https://api.shipholm.com";
+  var AI_ROST = "omni";
+
+  function kontext() {
+    var n = samtal.dag;
+    var d = DAGAR[n - 1];
+    var t = window.TOMTE.dagar[n - 1];
+    var sagt = [t.halsning, d.text, d.uppdrag, t.fraga].join(" ");
+    return [{ role: "assistant", content: sagt }].concat(samtal.turer.slice(-6));
+  }
+
+  function postJson(vag, body) {
+    return fetch(API + vag, {
+      method: "POST", credentials: "omit",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body)
+    });
+  }
+
+  /* Svaret som ljud: en blob-adress, eller null (då står bara texten kvar). */
+  function rostFor(text) {
+    return postJson("/speak", { text: text, voice: AI_ROST })
+      .then(function (r) { return r.ok ? r.blob() : null; })
+      .then(function (b) { return b ? URL.createObjectURL(b) : null; })
+      .catch(function () { return null; });
+  }
+
+  function vetInte(n, fraga, redanFragat) {
+    stallFraga(n, fraga, window.TOMTE.vetinte, "vetinte", null, redanFragat);
+  }
+
+  /* Barnets fråga syns direkt; tomten "tänker" medan svaret hämtas. */
+  function tanker(fraga, redanFragat) {
+    if (!redanFragat) bubbla("barn", fraga);
+    forslag.innerHTML = "";
+    skriv.hidden = true;
+    var rad = bubbla("tomte", "Hmm, låt mig tänka …");
+    rad.classList.add("tanker");
+    return rad;
+  }
+
+  function svaraMedAI(n, fraga, svar, redanFragat) {
+    var rad = tanker(fraga, redanFragat);
+    var text = svar ? Promise.resolve(svar) : postJson("/ai/julkalender", {
+      messages: kontext().concat([{ role: "user", content: fraga }])
+    }).then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (b) { return b && b.text ? b.text : null; })
+      .catch(function () { return null; });
+    text.then(function (t) {
+      if (!t) { rad.remove(); vetInte(n, fraga, true); return; }
+      t = String(t).trim();
+      rostFor(t).then(function (url) {
+        if (samtal.dag !== n || samtal.klar) return;
+        rad.remove();
+        stallFraga(n, fraga, t, "ai", url, true);
+      });
+    });
+  }
+
   /* En fråga från barnet, oavsett om den skrevs eller sades. */
   function fragaText(text) {
     text = String(text || "").trim();
@@ -584,6 +656,10 @@
     if (!window.TOMTE || samtal.klar || samtal.kvar <= 0) return false;
     fragaFalt.value = "";
     var traff = matchaFraga(samtal.dag, text);
+    if (traff.namn === "vetinte" && window.fetch) {
+      svaraMedAI(samtal.dag, text);
+      return true;
+    }
     stallFraga(samtal.dag, text, traff.svar, traff.namn);
     return true;
   }
@@ -695,11 +771,72 @@
     }
   }
 
-  if (Rost) {
+  /* Mikrofonen med Shipholms tal (talk.js): inspelningen tolkas i Sverige och
+     raderas, AI:n svarar på det som hördes. Har tomten ett inspelat svar på
+     frågan används det i stället. Tryck för att börja, tryck igen när du är klar. */
+  var Talk = window.ShipholmTalk;
+  var kanSpela = !!(Talk && window.MediaRecorder && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var inspelning = null;
+
+  function talkSluta() {
+    var r = inspelning;
+    inspelning = null;
+    mikLage(false);
+    if (r && r.cancel) { try { r.cancel(); } catch (e) {} }
+  }
+
+  function talkLyssna() {
+    if (inspelning && inspelning !== "startar") {
+      var r = inspelning;
+      inspelning = null;
+      mikLage(false);
+      var n = samtal.dag;
+      mikSager("Tomten lyssnar på din fråga …");
+      r.ask({ messages: kontext(), speak: false }).then(function (svar) {
+        mikSager("");
+        if (samtal.dag !== n || samtal.klar || samtal.kvar <= 0) return;
+        if (!svar || svar.silent || !svar.heard) {
+          mikSager("Jag hörde inget. Tryck igen och prata lite högre.");
+          return;
+        }
+        var traff = matchaFraga(n, svar.heard);
+        if (traff.namn !== "vetinte") { stallFraga(n, svar.heard, traff.svar, traff.namn); return; }
+        svaraMedAI(n, svar.heard, svar.text);
+      }).catch(function (e) {
+        mikSager(e && e.status === 429 ? "Tomten har pratat mycket i dag. Skriv i stället."
+          : "Det gick inte att lyssna. Skriv i stället.");
+      });
+      return;
+    }
+    if (inspelning) return;
+    if (!window.TOMTE || samtal.klar || samtal.kvar <= 0) return;
+    stoppa();                         // tysta tomten, annars hör mikrofonen honom
+    inspelning = "startar";
+    mikSager("");
+    Talk.start({ maxSeconds: 12 }).then(function (r) {
+      if (inspelning !== "startar") { r.cancel(); return; }
+      inspelning = r;
+      mikLage(true);
+      if (mikEtikett) mikEtikett.textContent = "Lyssnar … tryck när du är klar";
+    }).catch(function () {
+      inspelning = null;
+      mikLage(false);
+      mikSager("Mikrofonen är avstängd. Skriv i stället.");
+    });
+  }
+
+  if (kanSpela) {
+    mik.addEventListener("click", talkLyssna);
+    mikRad.hidden = false;
+    if (mikInfo) {
+      mikInfo.textContent = Talk.notice;
+      mikInfo.hidden = false;
+    }
+  } else if (Rost) {
     mik.addEventListener("click", lyssna);
     mikRad.hidden = false;
   }
-  dialog.addEventListener("close", function () { stoppa(); slutaLyssna(); });
+  dialog.addEventListener("close", function () { stoppa(); slutaLyssna(); talkSluta(); });
   dialog.addEventListener("click", function (e) {
     if (e.target === dialog) stang();
   });
