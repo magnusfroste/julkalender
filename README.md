@@ -1,17 +1,34 @@
 # Julkalender
 
-En julkalender för barn: 24 luckor, en per dag i december. När en lucka öppnas
-berättar tomten vilken dag det är och hur många dagar det är kvar till jul, läser
-en kort historia om dagen och ställer en fråga. Barnet får sedan fråga honom två
-saker innan han måste gå och göra dagens syssla.
+Tjugofyra luckor, en per dag i december, med en kort hälsning från tomten och ett litet uppdrag. Luckorna öppnas vid midnatt svensk tid, kan läsas upp högt och fungerar utan inloggning.
 
-- Ingen inloggning, inga konton, ingen reklam.
-- Inga nätanrop till tredje part: typsnitt, ikoner och ljud ligger i repot. Frågor som
-  tomten inte har ett svar på går till Shipholm (appens värd), se nedan.
-- Inget sparas på en server. Öppnade luckor ligger i `localStorage`.
-- Tomtens röst är förinspelad (ElevenLabs, rösten Malin) och ligger som mp3 i
-  `public/roster/`. Saknas en fil visas texten och appen är tyst – ingen
-  talsyntes används.
+![Julkalender](public/kort.png)
+
+**Spela:** https://julkalender.skolappar.org · **På Skolappar:** [skolappar.org/app/julkalender](https://www.skolappar.org/app/julkalender) · öppen källkod (MIT)
+
+## Om appen
+
+En julkalender för barn med 24 luckor: en öppnas varje dag i december fram till julafton.
+
+Bakom varje lucka finns en kort hälsning från tomten och ett litet uppdrag som passar i klassrummet eller hemma – säg något snällt till någon du inte brukar prata med, rita en fågel som huttrar, räkna något i rummet.
+
+- Luckorna öppnas vid midnatt svensk tid, oavsett vilken tidszon enheten står på.
+- Tryck "Läs upp" så läser webbläsaren texten högt på svenska. Ingen inloggning, ingen mikrofon, inga uppgifter lämnar enheten.
+- Öppnade luckor kommer ihåg på enheten. Ingenting sparas på en server och ingen statistik förs.
+- Lärare kan trycka "Visa alla luckor" för att bläddra igenom hela kalendern i förväg.
+
+Passar från förskoleklass till åk 3, och fungerar lika bra på iPad som på mobil och dator.
+
+## Läroplanen
+
+Julkalender följer Lgr22 och tränar det här centrala innehållet:
+
+- **Svenska, åk 1–3 – Tala, lyssna och samtala:** Strukturerade samtal. Att berätta om vardagliga händelser samt att uttrycka känslor, kunskaper och åsikter. Att lyssna, ställa frågor och ge kommentarer. (SV.1-3.2.1)
+- **Svenska, åk 1–3 – Tala, lyssna och samtala:** Att lyssna aktivt och återberätta viktiga delar av ett innehåll. (SV.1-3.2.2)
+
+## Om Skolappar
+
+Julkalender är en av apparna på [Skolappar](https://www.skolappar.org) – enkla pedagogiska appar som föräldrar bygger för att göra lärande tillgängligt för alla barn. Apparna följer svensk läroplan (Lgr22), är gratis att använda och är öppen källkod. Julkalender körs på [Shipholm](https://shipholm.com), som driftar appar på servrar i EU.
 
 ## Så går ett samtal till
 
@@ -91,31 +108,12 @@ köra om skriptet **och** deploya, annars säger rösten något annat än texten
 Statisk sajt i nginx (`Dockerfile`), publicerad som git-app på AgentHotel:
 `julkalender.skolappar.org`.
 
-## Play it
+## Bygg en egen app
 
-**https://julkalender.skolappar.org/** – free, no account, works on a tablet, a phone and a computer.
-In the catalogue: https://www.skolappar.org/app/50732950-0c11-434f-9308-4f9b81b399a0
+Koppla din AI-agent (Claude, ChatGPT, Cursor med flera) till `https://www.skolappar.org/mcp`. Agenten får byggguiden, färdiga startmallar, maskoten Kotten och kontrollerna, och den skickar in den färdiga appen för granskning.
 
-> Tjugofyra luckor, en per dag i december, med en kort hälsning från tomten och ett litet uppdrag. Luckorna öppnas vid midnatt svensk tid, kan läsas upp högt och fungerar utan inloggning.
+Appen kan publiceras var som helst med en publik https-adress. [Shipholm](https://shipholm.com) är gjort för det: agenten publicerar i ett steg, varje push till `main` blir en ny version och appen körs i Europa.
 
-## About Skolappar
+## Licens
 
-[Skolappar](https://www.skolappar.org) (formerly skolappar.com) is a free catalogue of learning apps for
-children, made by parents who build apps for their own children with their AI agents. The apps are open
-source: free to play, free to share and free to build on.
-
-## Build your own
-
-Connect your AI agent (Claude, ChatGPT, Hermes, Cursor …) to **`https://www.skolappar.org/mcp`**. It gets the
-build guide, ready-made starters, Kotten the mascot and the checks, and it submits the finished app for review.
-
-Publish the app wherever you like:
-
-- **[Shipholm](https://shipholm.com)** is made for it – your agent publishes in one step, a push to `main` is
-  the deploy, it runs in Europe and small apps are free. It also gives the app recorded Swedish voices,
-  pictures in Skolappar's style and AI of its own.
-- **Vercel, Netlify** or any other web host works just as well – Skolappar only needs a public https address.
-
-## License
-
-MIT – free to use, share and change. See [LICENSE](LICENSE).
+Koden är öppen källkod under MIT-licensen – se [LICENSE](LICENSE).
